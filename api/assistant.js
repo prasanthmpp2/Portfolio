@@ -32,7 +32,11 @@ function send(res, status, body, origin) {
 export default async function handler(req, res) {
     const origin = req.headers.origin || '';
     const configuredOrigin = process.env.ALLOWED_ORIGIN;
-    const allowedOrigin = ALLOWED_ORIGINS.has(origin) || origin === configuredOrigin;
+    const requestHost = req.headers.host || '';
+    const forwardedProtocol = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const requestProtocol = forwardedProtocol || (requestHost.startsWith('localhost') || requestHost.startsWith('127.0.0.1') ? 'http' : 'https');
+    const requestOrigin = requestHost ? `${requestProtocol}://${requestHost}` : '';
+    const allowedOrigin = ALLOWED_ORIGINS.has(origin) || origin === configuredOrigin || origin === requestOrigin;
     if (req.method === 'OPTIONS') {
         if (!allowedOrigin) return send(res, 403, { error: 'This portfolio origin is not allowed.' });
         res.status(204).setHeader('Access-Control-Allow-Origin', origin);
