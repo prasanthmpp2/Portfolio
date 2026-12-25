@@ -6,6 +6,41 @@
     <title>Prasanth M P - Professional Portfolio</title>
     <meta name="description" content="Prasanth M P - final-year Computer Science and Engineering student building AI and full-stack software projects.">
     <meta name="theme-color" content="#6366f1">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Prasanth M P - Developer Portfolio">
+    <meta property="og:description" content="AI, full-stack, and web development projects by Prasanth M P.">
+    <meta property="og:image" content="https://portfolio-chi-drab-39.vercel.app/assets/image/logo.png">
+    <meta property="og:url" content="https://portfolio-chi-drab-39.vercel.app/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Prasanth M P - Developer Portfolio">
+    <meta name="twitter:description" content="AI, full-stack, and web development projects by Prasanth M P.">
+    <meta name="twitter:image" content="https://portfolio-chi-drab-39.vercel.app/assets/image/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "https://portfolio-chi-drab-39.vercel.app/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Prasanth M P",
+        "url": "https://portfolio-chi-drab-39.vercel.app/",
+        "image": "https://portfolio-chi-drab-39.vercel.app/assets/image/profile.jpg",
+        "email": "prasanthdhiyanesh2@gmail.com",
+        "jobTitle": "AI and Full-Stack Developer",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Madurai",
+          "addressRegion": "Tamil Nadu",
+          "addressCountry": "IN"
+        },
+        "sameAs": [
+          "https://github.com/prasanthmpp2",
+          "https://www.linkedin.com/in/prasanthmpp2"
+        ],
+        "knowsAbout": ["Python", "TypeScript", "Java", "React", "FastAPI", "Flask", "Artificial Intelligence", "Machine Learning", "Full-Stack Development"]
+      }
+    }
+    </script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="assets/image/logo.png">
     <link rel="apple-touch-icon" href="assets/image/icon-192.png">
@@ -1149,9 +1184,560 @@
                 transition-duration: 0.01ms !important;
             }
         }
+
+        /* Add-on portfolio features: use the existing design tokens and cards. */
+        html {
+            overflow-x: clip;
+        }
+
+        .feature-section {
+            scroll-margin-top: 5rem;
+        }
+
+        .feature-columns {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .feature-columns {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .feature-note {
+            margin: 0.5rem 0 1.25rem;
+            color: var(--text-light);
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .filter-row {
+            align-items: center;
+            margin: 0 auto 1.5rem;
+            max-width: 42rem;
+        }
+
+        .filter-row .feature-select {
+            flex: 1;
+        }
+
+        .skill-visualization-card {
+            margin-top: 1.5rem;
+        }
+
+        .skill-visualization {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .skill-visualization-row {
+            display: grid;
+            grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr) auto;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .skill-visualization-track {
+            height: 0.7rem;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--bg-light);
+        }
+
+        .skill-visualization-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--primary);
+        }
+
+        @media (max-width: 420px) {
+            .skill-visualization-row {
+                grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr) auto;
+                gap: 0.5rem;
+            }
+        }
+
+        .github-languages,
+        .contribution-card,
+        .project-toolbar {
+            margin-top: 1.5rem;
+        }
+
+        .github-stat-number {
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-card h3 {
+            overflow-wrap: anywhere;
+        }
+
+        .assistant-card {
+            max-width: 48rem;
+            margin-inline: auto;
+        }
+
+        .assistant-conversation {
+            max-height: 26rem;
+            margin: 1rem 0;
+            overflow-y: auto;
+            border-radius: 12px;
+            background: var(--white);
+        }
+
+        .assistant-message[data-role="user"] {
+            justify-self: end;
+            background: var(--bg-light);
+        }
+
+        .assistant-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .cta-buttons button[hidden] {
+            display: none;
+        }
+
+        .resume-preview summary {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .skip-link {
+            position: fixed;
+            top: 0.5rem;
+            left: 0.5rem;
+            z-index: 10002;
+            transform: translateY(-160%);
+        }
+
+        .skip-link:focus {
+            transform: translateY(0);
+        }
+
+        .feature-card {
+            min-width: 0;
+            padding: 1.5rem;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        @media (min-width: 768px) {
+            .feature-card {
+                padding: 2rem;
+            }
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+
+        @media (min-width: 640px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .feature-grid.three-column {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .feature-card h3,
+        .feature-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+        }
+
+        .feature-card a,
+        .feature-link {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .feature-card a:hover,
+        .feature-link:hover {
+            text-decoration: underline;
+        }
+
+        .project-toolbar,
+        .contact-form,
+        .assistant-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .project-toolbar {
+            margin: 0 auto 2rem;
+            max-width: 850px;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 640px) {
+            .project-toolbar {
+                grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .project-toolbar {
+                grid-template-columns: minmax(0, 2fr) minmax(11rem, 1fr) minmax(11rem, 1fr);
+            }
+        }
+
+        .feature-input,
+        .feature-select,
+        .feature-textarea {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--text-light);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            background: var(--white);
+            color: var(--text-dark);
+            font: inherit;
+        }
+
+        .feature-input:focus,
+        .feature-select:focus,
+        .feature-textarea:focus,
+        .feature-button:focus-visible,
+        .certificate-button:focus-visible,
+        .assistant-launcher:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .feature-textarea {
+            min-height: 9rem;
+            resize: vertical;
+        }
+
+        .project-card[hidden],
+        .skill-card[hidden] {
+            display: none;
+        }
+
+        .project-detail-list {
+            display: grid;
+            gap: 0.5rem;
+            margin: 0 0 1.25rem;
+            padding-left: 1.25rem;
+            color: var(--text-light);
+        }
+
+        .project-card details {
+            margin-top: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .project-card summary {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .project-tech-stack,
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.75rem 0 1rem;
+        }
+
+        .project-status,
+        .feature-status {
+            min-height: 1.5em;
+            margin: 0.5rem 0;
+            color: var(--text-light);
+        }
+
+        .github-stat-number {
+            display: block;
+            color: var(--primary);
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .github-languages {
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .github-language-row {
+            display: grid;
+            grid-template-columns: minmax(5rem, 1fr) minmax(0, 3fr) auto;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-dark);
+        }
+
+        .github-language-track {
+            height: 0.7rem;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--bg-light);
+        }
+
+        .github-language-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--primary);
+        }
+
+        .contribution-graph {
+            overflow-x: auto;
+            padding: 0.5rem 0 0.75rem;
+        }
+
+        .contribution-cells {
+            display: grid;
+            grid-auto-flow: column;
+            grid-template-rows: repeat(7, 0.75rem);
+            grid-auto-columns: 0.75rem;
+            gap: 0.22rem;
+            width: max-content;
+        }
+
+        .contribution-cell {
+            border-radius: 2px;
+            background: var(--bg-light);
+        }
+
+        .contribution-cell[data-level="1"] { background: rgba(99, 102, 241, 0.25); }
+        .contribution-cell[data-level="2"] { background: rgba(99, 102, 241, 0.45); }
+        .contribution-cell[data-level="3"] { background: rgba(99, 102, 241, 0.68); }
+        .contribution-cell[data-level="4"] { background: var(--primary); }
+
+        .timeline {
+            display: grid;
+            gap: 1.25rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .timeline-item {
+            padding: 1.25rem;
+            border-left: 3px solid var(--primary);
+            border-radius: 0 15px 15px 0;
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-item h3 {
+            color: var(--primary);
+        }
+
+        .timeline-item p {
+            color: var(--text-light);
+        }
+
+        .certificate-button,
+        .feature-button {
+            border: 0;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .certificate-button {
+            width: 100%;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+        }
+
+        .certificate-button h3 {
+            margin: 0 0 0.5rem;
+        }
+
+        .feature-dialog {
+            width: min(92vw, 38rem);
+            max-height: 85vh;
+            overflow: auto;
+            border: 0;
+            border-radius: 20px;
+            padding: 1.5rem;
+            background: var(--white);
+            color: var(--text-dark);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.65);
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        .contact-form {
+            margin: 2rem auto;
+            text-align: left;
+        }
+
+        .contact-form label {
+            display: grid;
+            gap: 0.45rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .contact-form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .contact-form-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .assistant-launcher {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 1002;
+        }
+
+        .assistant-panel {
+            position: fixed;
+            right: 1rem;
+            bottom: 5.5rem;
+            z-index: 1002;
+            display: flex;
+            width: min(24rem, calc(100vw - 2rem));
+            max-height: min(70vh, 36rem);
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 18px;
+            background: var(--white);
+            color: var(--text-dark);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .assistant-panel[hidden] {
+            display: none;
+        }
+
+        .assistant-header,
+        .assistant-message-list,
+        .assistant-form {
+            padding: 1rem;
+        }
+
+        .assistant-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: var(--bg-light);
+        }
+
+        .assistant-header h2 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .assistant-message-list {
+            display: grid;
+            gap: 0.75rem;
+            overflow-y: auto;
+        }
+
+        .assistant-message {
+            max-width: 95%;
+            padding: 0.75rem 1rem;
+            border-radius: 14px;
+            background: var(--bg-light);
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .assistant-message[data-role="assistant"] {
+            border-left: 3px solid var(--primary);
+        }
+
+        .assistant-form {
+            grid-template-columns: minmax(0, 1fr) auto;
+            border-top: 1px solid var(--bg-light);
+        }
+
+        .back-to-top {
+            position: fixed;
+            right: 1rem;
+            bottom: 5rem;
+            z-index: 1001;
+        }
+
+        .back-to-top[hidden] {
+            display: none;
+        }
+
+        .resume-preview {
+            margin-top: 1rem;
+        }
+
+        .resume-preview iframe {
+            display: block;
+            width: 100%;
+            height: min(70vh, 50rem);
+            border: 0;
+            border-radius: 12px;
+            background: var(--white);
+        }
+
+        @media (max-width: 420px) {
+            .assistant-launcher {
+                right: 0.75rem;
+                bottom: 0.75rem;
+            }
+
+            .assistant-panel {
+                right: 0.5rem;
+                bottom: 4.75rem;
+                width: calc(100vw - 1rem);
+            }
+        }
     </style>
 </head>
 <body class="dark-theme">
+    <a class="skip-link btn btn-primary" href="#main-content">Skip to content</a>
     <!-- Progress Bar -->
     <div class="progress-bar" id="progressBar"></div>
 
@@ -1159,7 +1745,7 @@
     <div class="cursor-dot" id="cursorDot"></div>
     <div class="cursor-outline" id="cursorOutline"></div>
     <header>
-        <img src="logo.png" alt="My Website Logo" width="150">
+        <img src="assets/image/logo.png" alt="Prasanth M P logo" width="150">
     </header>
     <!-- Particle Background -->
     <canvas id="particles-canvas"></canvas>
@@ -1187,6 +1773,8 @@
         </div>
     </nav>
 
+    <main id="main-content">
+
     <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-content">
@@ -1196,8 +1784,10 @@
             <div class="cta-buttons">
                 <a href="#projects" class="btn btn-primary">View My Work</a>
                 <a href="#contact" class="btn btn-secondary">Get In Touch</a>
-                <a href="https://github.com/prasanthmpp2/Portfolio/releases/latest/download/PrasanthPortfolio.apk" class="btn btn-secondary" download>Download Android App</a>
+                <button id="share-portfolio" class="btn btn-secondary" type="button">Share Portfolio</button>
+                <button id="install-portfolio" class="btn btn-secondary" type="button" hidden>Install Web App</button>
             </div>
+            <p id="share-status" class="visually-hidden" role="status" aria-live="polite"></p>
         </div>
         <div class="scroll-indicator"></div>
     </section>
@@ -1218,6 +1808,10 @@
                         Based in Madurai, Tamil Nadu, India. I expect to complete my B.E. in Computer Science and Engineering in 2027.
                     </p>
                     <a href="resume.pdf" class="btn btn-primary" style="margin-top: 1rem;" download="Prasanth-Resume.pdf">Download Resume</a>
+                    <details class="resume-preview feature-card">
+                        <summary>Preview resume</summary>
+                        <iframe src="resume.pdf" title="Resume PDF preview" loading="lazy"></iframe>
+                    </details>
                     
                     <div class="stats-grid">
                         <div class="stat-card">
@@ -1245,6 +1839,16 @@
     <section id="skills">
         <div class="container">
             <h2 class="section-title">Skills & Expertise</h2>
+            <div class="filter-row">
+                <label for="skill-category">Show skill group</label>
+                <select class="feature-select" id="skill-category">
+                    <option value="all">All skill groups</option>
+                    <option value="languages">Programming languages</option>
+                    <option value="ai">AI &amp; application development</option>
+                    <option value="tools">Frameworks, platforms &amp; tools</option>
+                    <option value="activities">Certifications &amp; activities</option>
+                </select>
+            </div>
             <div class="skills-grid">
                 <div class="skill-card">
                     <h3>Programming Languages</h3>
@@ -1309,6 +1913,11 @@
                     </div>
                 </div>
             </div>
+            <div class="feature-card skill-visualization-card">
+                <h3>Skills listed by group</h3>
+                <div id="skill-visualization" class="skill-visualization" aria-label="Counts of listed skills by group"></div>
+                <p class="feature-note">Bars show the number of items listed in each group, not a proficiency score.</p>
+            </div>
         </div>
     </section>
 
@@ -1358,6 +1967,109 @@
                     </div>
                 </div>
             </div>
+            <div class="project-toolbar" aria-label="Project search and filters">
+                <label class="visually-hidden" for="project-search">Search projects</label>
+                <input class="feature-input" id="project-search" type="search" placeholder="Search projects or technologies">
+                <label class="visually-hidden" for="project-category">Filter projects by category</label>
+                <select class="feature-select" id="project-category">
+                    <option value="all">All categories</option>
+                    <option value="ai">AI &amp; machine learning</option>
+                    <option value="web">Web development</option>
+                    <option value="systems">Developer tools</option>
+                    <option value="finance">Finance</option>
+                </select>
+                <label class="visually-hidden" for="project-sort">Sort projects</label>
+                <select class="feature-select" id="project-sort">
+                    <option value="featured">Featured order</option>
+                    <option value="stars">Most GitHub stars</option>
+                    <option value="updated">Recently updated</option>
+                </select>
+                <p id="project-result-count" aria-live="polite"></p>
+            </div>
+            <p class="feature-note">Search and filter the four featured projects above. Open a project’s GitHub page for its source, README, and any available screenshots.</p>
+            <dialog id="project-dialog" class="feature-dialog" aria-labelledby="project-dialog-title">
+                <h2 id="project-dialog-title"></h2>
+                <p><strong>Problem:</strong> <span id="project-dialog-problem"></span></p>
+                <p><strong>Approach:</strong> <span id="project-dialog-solution"></span></p>
+                <h3>Technologies</h3>
+                <div id="project-dialog-tech" class="project-tech-stack"></div>
+                <p id="project-dialog-metadata" class="feature-note"></p>
+                <div class="dialog-actions">
+                    <a id="project-dialog-repo" href="#" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+                    <a id="project-dialog-demo" href="#" target="_blank" rel="noopener noreferrer" hidden>Live demo</a>
+                    <button class="btn btn-secondary" type="button" data-close-project>Close</button>
+                </div>
+            </dialog>
+        </div>
+    </section>
+
+    <section id="github" class="feature-section">
+        <div class="container">
+            <h2 class="section-title">GitHub Activity</h2>
+            <p class="feature-note">Live public profile and repository data from GitHub. Contribution history is loaded from a public contribution calendar service.</p>
+            <div id="github-status" class="feature-note" role="status" aria-live="polite">Loading public GitHub profile…</div>
+            <div id="github-stats" class="feature-grid" aria-label="GitHub profile statistics"></div>
+            <div class="feature-columns">
+                <div class="feature-card"><h3>Primary languages across public repositories</h3><div id="github-languages"></div></div>
+                <div class="feature-card"><h3>Recent repositories</h3><div id="github-repositories"></div></div>
+            </div>
+            <div class="feature-card contribution-card">
+                <h3>Contribution activity</h3>
+                <p id="contribution-status" class="feature-note" aria-live="polite">Loading contribution history…</p>
+                <div id="contribution-graph" class="contribution-graph" role="img" aria-label="GitHub contribution activity by day"></div>
+                <a href="https://github.com/prasanthmpp2" target="_blank" rel="noopener noreferrer">View GitHub profile and contribution graph</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="education" class="feature-section">
+        <div class="container">
+            <h2 class="section-title">Education &amp; Activities</h2>
+            <div class="timeline">
+                <article class="feature-card timeline-item"><h3>B.E. Computer Science and Engineering</h3><p>Mangayarkarasi College of Engineering, Madurai · 2023–2027 (expected)</p></article>
+                <article class="feature-card timeline-item"><h3>Mini Hackathon</h3><p>Mangayarkarasi College of Engineering · July 2025</p></article>
+                <article class="feature-card timeline-item"><h3>Project Expo ’25</h3><p>Mangayarkarasi College of Engineering · February 2025</p></article>
+                <article class="feature-card timeline-item"><h3>Artificial Intelligence</h3><p>NoviTech R&amp;D Pvt Ltd · September 2024</p></article>
+                <article class="feature-card timeline-item"><h3>Creative Thinking</h3><p>Team Everest NGO · April 2024</p></article>
+                <article class="feature-card timeline-item"><h3>Be a Mentor Volunteering Program</h3><p>Team Everest NGO · November 2023</p></article>
+                <article class="feature-card timeline-item"><h3>Artificial Emotional Intelligence</h3><p>SRM Madurai College for Engineering and Technology · September 2023</p></article>
+                <article class="feature-card timeline-item"><h3>Bridge Volunteering Program</h3><p>Team Everest NGO · September 2023</p></article>
+                <article class="feature-card timeline-item"><h3>Ethical Hacking</h3><p>NoviTech R&amp;D Pvt Ltd · date not listed</p></article>
+            </div>
+            <p class="feature-note">These entries are based on publicly listed profile information. Certificate images and verification URLs were not available, so no certificate is represented as independently verified.</p>
+            <div id="certificate-gallery" class="feature-grid three-column" aria-label="Profile-listed certificates and activities"></div>
+            <dialog id="certificate-dialog" class="feature-dialog" aria-labelledby="certificate-dialog-title">
+                <h2 id="certificate-dialog-title"></h2>
+                <p id="certificate-dialog-description"></p>
+                <p>This is a preview of the public profile listing. No certificate file or verification URL was provided.</p>
+                <div class="dialog-actions"><a href="https://www.linkedin.com/in/prasanthmpp2" target="_blank" rel="noopener noreferrer">Open LinkedIn profile</a><button class="btn btn-secondary" type="button" data-close-certificate>Close</button></div>
+            </dialog>
+            <a class="btn btn-secondary" href="https://www.linkedin.com/in/prasanthmpp2" target="_blank" rel="noopener noreferrer">View LinkedIn profile</a>
+        </div>
+    </section>
+
+    <section id="assistant" class="feature-section">
+        <div class="container">
+            <h2 class="section-title">AI Portfolio Assistant</h2>
+            <div class="feature-card assistant-card">
+                <p>Ask about the projects, skills, education, and activities listed on this portfolio.</p>
+                <form id="assistant-form">
+                    <label for="assistant-question">Your question</label>
+                    <textarea class="feature-textarea" id="assistant-question" maxlength="1000" required placeholder="What does HireMind AI do?"></textarea>
+                    <button class="btn btn-primary" type="submit">Ask assistant</button>
+                </form>
+                <p id="assistant-status" role="status" aria-live="polite"></p>
+                <div id="assistant-history" class="assistant-message-list assistant-conversation" role="log" aria-live="polite" aria-relevant="additions text">
+                    <p class="assistant-message" data-role="assistant">Ask me about Prasanth’s listed projects, skills, education, or activities.</p>
+                </div>
+                <div class="assistant-tools" aria-label="Suggested questions">
+                    <button class="btn btn-secondary" type="button" data-assistant-prompt="What does HireMind AI do?">Ask about HireMind AI</button>
+                    <button class="btn btn-secondary" type="button" data-assistant-prompt="What technologies are used in chaoslab?">Ask about chaoslab</button>
+                    <button class="btn btn-secondary" type="button" data-assistant-prompt="What is Prasanth studying?">Ask about education</button>
+                    <button class="btn btn-secondary" type="button" id="assistant-clear">Clear conversation</button>
+                </div>
+            </div>
+            <p class="feature-note">The assistant uses a Vercel server function and a server-side Gemini API key. Configure the deployment as described in README.md.</p>
         </div>
     </section>
 
@@ -1370,17 +2082,32 @@
                     I'm currently open to new opportunities and collaborations. 
                     Feel free to reach out if you'd like to work together!
                 </p>
+                <form id="contact-form" class="feature-card contact-form">
+                    <h3>Send a message</h3>
+                    <label for="contact-name">Name</label><input class="feature-input" id="contact-name" name="name" autocomplete="name" maxlength="100" required>
+                    <label for="contact-email">Email</label><input class="feature-input" id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                    <label for="contact-subject">Subject</label><input class="feature-input" id="contact-subject" name="subject" maxlength="150" required>
+                    <label for="contact-message">Message</label><textarea class="feature-textarea" id="contact-message" name="message" maxlength="5000" required></textarea>
+                    <button class="btn btn-primary" type="submit">Continue in email</button>
+                    <p id="contact-status" role="status" aria-live="polite"></p>
+                </form>
                 <div class="contact-info">
                     <div class="contact-item">
                         <span>📧</span>
                         <a href="mailto:prasanthdhiyanesh2@gmail.com">
                             prasanthdhiyanesh2@gmail.com
                         </a>
+                        <button id="copy-email" class="copy-btn" type="button" aria-label="Copy email address" title="Copy email address">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                        </button>
                     </div>
                     <div class="contact-item">
                         <span>📍</span>
                         <span>Madurai, Tamil Nadu, India</span>
                     </div>
+                </div>
+                <div class="cta-buttons">
+                    <a class="btn btn-secondary" href="prasanth-contact.vcf" download="Prasanth-MP.vcf">Download contact card</a>
                 </div>
                 
                 <div class="social-links">
@@ -1407,12 +2134,19 @@
         </div>
     </section>
 
+    <button id="back-to-top" class="btn btn-primary back-to-top" type="button" aria-label="Back to top">↑</button>
+    <div id="email-toast" class="email-toast" role="status" aria-live="polite"></div>
+    </main>
+
     <!-- Footer -->
     <footer>
         <div class="container">
             <p>&copy; 2026 Prasanth M P. All rights reserved.</p>
+            <p id="network-status" class="feature-note" role="status" aria-live="polite" hidden></p>
         </div>
     </footer>
+
+    <script src="script.js" defer></script>
 
     <script>
         // Particle System (Optimized for mobile)

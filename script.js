@@ -1,1 +1,424 @@
-console.log("Portfolio Loaded Successfully!");
+(() => {
+    'use strict';
+
+    const USER = 'prasanthmpp2';
+    const ASSISTANT_ENDPOINT = window.location.hostname === 'prasanthmpp2.github.io'
+        ? 'https://portfolio-chi-drab-39.vercel.app/api/assistant'
+        : '/api/assistant';
+    const projectDetails = {
+        'HireMind AI': { category: 'ai', tech: ['React', 'TypeScript', 'Flask', 'LangGraph', 'ChromaDB'], problem: 'Recruitment workflows need a way to prepare resumes and review applicants consistently.', solution: 'A project for ATS-ready resumes, batch screening, semantic job matching, candidate ranking, and interview questions.' },
+        chaoslab: { category: 'systems', tech: ['Python', 'Redis', 'RQ', 'Toxiproxy', 'Pumba', 'Chaos Toolkit', 'Chaos Mesh'], problem: 'Teams need controlled ways to explore how configured systems respond to faults.', solution: 'A resilience experiment platform with background workers and adapters for several fault-injection tools.' },
+        chatbot_learn: { category: 'ai', tech: ['React', 'Vite', 'FastAPI', 'Firebase', 'Gemini'], problem: 'Learners need study notes and chat in one workspace, including when AI services are unavailable.', solution: 'A study workspace with AI chat, notes, voice input, PDF export, and an offline demo mode.', demo: 'https://learn-mocha-sigma.vercel.app' },
+        FinOS: { category: 'finance', tech: [], problem: 'Project details are not available in the public repository listing.', solution: 'Open the linked repository to review its current source and README.' }
+    };
+
+    function safeExternalLink(url, label) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = label;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        return link;
+    }
+
+    function enhanceProjects() {
+        const cards = [...document.querySelectorAll('#projects .project-card')];
+        const search = document.getElementById('project-search');
+        const category = document.getElementById('project-category');
+        const sort = document.getElementById('project-sort');
+        const count = document.getElementById('project-result-count');
+        const grid = document.querySelector('#projects .projects-grid');
+        const originalOrder = new Map(cards.map((card, index) => [card, index]));
+        const projectDialog = document.getElementById('project-dialog');
+        cards.forEach((card) => {
+            const name = card.querySelector('h3')?.textContent.trim();
+            const detail = projectDetails[name];
+            if (!detail) return;
+            card.dataset.projectCategory = detail.category;
+            const content = card.querySelector('.project-content');
+            const tech = document.createElement('div');
+            tech.className = 'project-tech-stack';
+            tech.setAttribute('aria-label', 'Technologies used');
+            (detail.tech.length ? detail.tech : ['Technology details not listed']).forEach((item) => {
+                const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = item; tech.append(tag);
+            });
+            content.append(tech);
+            const details = document.createElement('details');
+            details.innerHTML = '<summary>Project details</summary>';
+            const list = document.createElement('ul'); list.className = 'project-detail-list';
+            [['Problem', detail.problem], ['Approach', detail.solution]].forEach(([label, value]) => {
+                const item = document.createElement('li');
+                const strong = document.createElement('strong'); strong.textContent = `${label}: `;
+                item.append(strong, document.createTextNode(value)); list.append(item);
+            });
+            details.append(list);
+            if (detail.demo) {
+                const demo = safeExternalLink(detail.demo, 'Open live demo');
+                demo.className = 'feature-link'; details.append(demo);
+            }
+            content.append(details);
+            const quickView = document.createElement('button');
+            quickView.type = 'button';
+            quickView.className = 'btn btn-secondary project-quickview';
+            quickView.textContent = 'View full project';
+            quickView.addEventListener('click', () => {
+                document.getElementById('project-dialog-title').textContent = name;
+                document.getElementById('project-dialog-problem').textContent = detail.problem;
+                document.getElementById('project-dialog-solution').textContent = detail.solution;
+                const techList = document.getElementById('project-dialog-tech');
+                techList.replaceChildren();
+                (detail.tech.length ? detail.tech : ['Technology details not listed']).forEach((technology) => {
+                    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = technology; techList.append(tag);
+                });
+                const repoLink = card.querySelector('.project-links a[href*="github.com"]');
+                const dialogRepo = document.getElementById('project-dialog-repo');
+                dialogRepo.href = repoLink?.href || `https://github.com/${USER}`;
+                const metadata = card.querySelector('.project-status');
+                document.getElementById('project-dialog-metadata').textContent = metadata?.textContent || 'Live repository metrics are not available for this project.';
+                const demoLink = document.getElementById('project-dialog-demo');
+                demoLink.hidden = !detail.demo;
+                if (detail.demo) demoLink.href = detail.demo;
+                projectDialog.showModal();
+            });
+            content.append(quickView);
+        });
+        projectDialog.querySelector('[data-close-project]').addEventListener('click', () => projectDialog.close());
+        projectDialog.addEventListener('click', (event) => { if (event.target === projectDialog) projectDialog.close(); });
+        const filter = () => {
+            const query = (search.value || '').trim().toLowerCase();
+            const wanted = category.value;
+            let shown = 0;
+            cards.forEach((card) => {
+                const matches = (wanted === 'all' || card.dataset.projectCategory === wanted) && (!query || card.textContent.toLowerCase().includes(query));
+                card.hidden = !matches;
+                if (matches) shown += 1;
+            });
+            count.textContent = `${shown} of ${cards.length} featured projects`;
+        };
+        const reorder = () => {
+            const sorted = [...cards].sort((a, b) => {
+                if (sort.value === 'stars') return Number(b.dataset.repoStars || 0) - Number(a.dataset.repoStars || 0);
+                if (sort.value === 'updated') return Number(b.dataset.repoUpdated || 0) - Number(a.dataset.repoUpdated || 0);
+                return originalOrder.get(a) - originalOrder.get(b);
+            });
+            sorted.forEach((card) => grid.append(card));
+        };
+        search.addEventListener('input', filter);
+        category.addEventListener('change', filter);
+        sort.addEventListener('change', reorder);
+        filter();
+    }
+
+    function enhanceSkills() {
+        const groups = [...document.querySelectorAll('#skills .skill-card')];
+        const filter = document.getElementById('skill-category');
+        groups.forEach((card, index) => card.dataset.skillCategory = ['languages', 'ai', 'tools', 'activities'][index] || 'other');
+        const chart = document.getElementById('skill-visualization');
+        const counts = groups.map((card) => ({ label: card.querySelector('h3').textContent, count: card.querySelectorAll('.tag').length }));
+        const maxCount = Math.max(...counts.map((item) => item.count), 1);
+        counts.forEach(({ label, count }) => {
+            const row = document.createElement('div'); row.className = 'skill-visualization-row';
+            const name = document.createElement('span'); name.textContent = label;
+            const track = document.createElement('div'); track.className = 'skill-visualization-track';
+            const fill = document.createElement('div'); fill.className = 'skill-visualization-fill';
+            fill.style.width = `${(count / maxCount) * 100}%`; track.append(fill);
+            track.setAttribute('role', 'img'); track.setAttribute('aria-label', `${count} items listed`);
+            const number = document.createElement('strong'); number.textContent = String(count);
+            row.append(name, track, number); chart.append(row);
+        });
+        filter?.addEventListener('change', () => groups.forEach((card) => {
+            card.hidden = filter.value !== 'all' && card.dataset.skillCategory !== filter.value;
+        }));
+    }
+
+    async function loadGitHub() {
+        const status = document.getElementById('github-status');
+        const stats = document.getElementById('github-stats');
+        const languages = document.getElementById('github-languages');
+        const repositories = document.getElementById('github-repositories');
+        try {
+            const [profileResponse, repoResponse] = await Promise.all([
+                fetch(`https://api.github.com/users/${USER}`, { headers: { Accept: 'application/vnd.github+json' } }),
+                fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`, { headers: { Accept: 'application/vnd.github+json' } })
+            ]);
+            if (!profileResponse.ok || !repoResponse.ok) throw new Error('GitHub public API is temporarily unavailable.');
+            const [profile, repos] = await Promise.all([profileResponse.json(), repoResponse.json()]);
+            const values = [['Public repositories', profile.public_repos], ['Followers', profile.followers], ['Following', profile.following]];
+            values.forEach(([label, value]) => {
+                const card = document.createElement('div'); card.className = 'feature-card';
+                const number = document.createElement('strong'); number.className = 'github-stat-number'; number.textContent = Number(value).toLocaleString();
+                const caption = document.createElement('span'); caption.textContent = label; card.append(number, caption); stats.append(card);
+            });
+            const languageCounts = {};
+            repos.filter((repo) => !repo.fork).forEach((repo) => { if (repo.language) languageCounts[repo.language] = (languageCounts[repo.language] || 0) + 1; });
+            const sortedLanguages = Object.entries(languageCounts).sort((a, b) => b[1] - a[1]);
+            const total = sortedLanguages.reduce((sum, [, amount]) => sum + amount, 0);
+            if (!total) languages.textContent = 'No language metadata is available yet.';
+            sortedLanguages.forEach(([name, amount]) => {
+                const row = document.createElement('div'); row.className = 'github-language-row';
+                const label = document.createElement('span'); label.textContent = name;
+                const track = document.createElement('div'); track.className = 'github-language-track'; track.setAttribute('aria-hidden', 'true');
+                const fill = document.createElement('div'); fill.className = 'github-language-fill'; fill.style.width = `${(amount / total) * 100}%`; track.append(fill);
+                const value = document.createElement('span'); value.textContent = `${amount} repos`;
+                row.append(label, track, value); languages.append(row);
+            });
+            const normalizeRepoName = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const reposByName = new Map(repos.map((repo) => [normalizeRepoName(repo.name), repo]));
+            document.querySelectorAll('#projects .project-card').forEach((card) => {
+                const name = card.querySelector('h3')?.textContent.trim();
+                const repo = reposByName.get(normalizeRepoName(name || ''));
+                if (!repo) return;
+                card.dataset.repoStars = String(repo.stargazers_count || 0);
+                card.dataset.repoUpdated = String(Date.parse(repo.updated_at) || 0);
+                const metadata = document.createElement('p');
+                metadata.className = 'project-status';
+                metadata.textContent = `GitHub: ${repo.stargazers_count || 0} stars · ${repo.forks_count || 0} forks · updated ${new Date(repo.updated_at).toLocaleDateString()}`;
+                card.querySelector('.project-content').append(metadata);
+            });
+            document.getElementById('project-sort').dispatchEvent(new Event('change'));
+            repos.filter((repo) => !repo.fork).slice(0, 6).forEach((repo) => {
+                const item = document.createElement('p');
+                item.append(safeExternalLink(repo.html_url, repo.name));
+                if (repo.description) item.append(document.createTextNode(` — ${repo.description}`));
+                const details = document.createElement('small');
+                details.textContent = ` · ${repo.language || 'Language not listed'} · ${repo.stargazers_count || 0} stars · ${repo.forks_count || 0} forks · updated ${new Date(repo.updated_at).toLocaleDateString()}`;
+                item.append(details);
+                repositories.append(item);
+            });
+            status.textContent = `Live public profile data · refreshed ${new Date().toLocaleDateString()}. Language counts show each repository’s primary language.`;
+        } catch (error) {
+            status.textContent = `${error.message} Visit the GitHub profile directly for current details.`;
+            status.append(' ', safeExternalLink(`https://github.com/${USER}`, 'Open GitHub profile'));
+        }
+    }
+
+    async function loadContributions() {
+        const status = document.getElementById('contribution-status');
+        const graph = document.getElementById('contribution-graph');
+        try {
+            const response = await fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=last`);
+            if (!response.ok) throw new Error('Contribution history could not be loaded.');
+            const data = await response.json();
+            const grid = document.createElement('div'); grid.className = 'contribution-cells';
+            (data.contributions || []).forEach((day) => {
+                const cell = document.createElement('span'); cell.className = 'contribution-cell';
+                cell.dataset.level = String(Math.min(4, Math.max(0, Number(day.level) || 0)));
+                cell.title = `${day.date}: ${day.count} contributions`; cell.setAttribute('aria-hidden', 'true'); grid.append(cell);
+            });
+            graph.append(grid);
+            const total = data.total?.lastYear ?? data.total?.[new Date().getFullYear()] ?? 0;
+            status.textContent = `Contribution calendar loaded. ${total} contributions reported for the displayed period.`;
+        } catch (error) { status.textContent = error.message; }
+    }
+
+    function buildCertificateGallery() {
+        const entries = [
+            ['Artificial Intelligence', 'NoviTech R&D Pvt Ltd · September 2024'],
+            ['Creative Thinking', 'Team Everest NGO · April 2024'],
+            ['Artificial Emotional Intelligence', 'SRM Madurai College for Engineering and Technology · September 2023'],
+            ['Ethical Hacking', 'NoviTech R&D Pvt Ltd · date not listed']
+        ];
+        const gallery = document.getElementById('certificate-gallery');
+        const dialog = document.getElementById('certificate-dialog');
+        entries.forEach(([title, description]) => {
+            const card = document.createElement('article'); card.className = 'feature-card';
+            const button = document.createElement('button'); button.className = 'certificate-button'; button.type = 'button';
+            const heading = document.createElement('h3'); heading.textContent = title;
+            const copy = document.createElement('p'); copy.textContent = description;
+            button.append(heading, copy);
+            button.addEventListener('click', () => {
+                document.getElementById('certificate-dialog-title').textContent = title;
+                document.getElementById('certificate-dialog-description').textContent = description;
+                dialog.showModal();
+            });
+            card.append(button); gallery.append(card);
+        });
+        dialog.querySelector('[data-close-certificate]').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    }
+
+    function initContact() {
+        document.getElementById('contact-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) {
+                document.getElementById('contact-status').textContent = 'Please check the highlighted fields and try again.';
+                return;
+            }
+            const fields = new FormData(form);
+            const subject = String(fields.get('subject')).trim();
+            const body = `Name: ${String(fields.get('name')).trim()}\nEmail: ${String(fields.get('email')).trim()}\n\n${String(fields.get('message')).trim()}`;
+            document.getElementById('contact-status').textContent = 'Opening your email app. Review the message and press Send to deliver it.';
+            window.location.href = `mailto:prasanthdhiyanesh2@gmail.com?${new URLSearchParams({ subject, body })}`;
+        });
+    }
+
+    function initAssistant() {
+        const form = document.getElementById('assistant-form');
+        const input = document.getElementById('assistant-question');
+        const status = document.getElementById('assistant-status');
+        const historyElement = document.getElementById('assistant-history');
+        const submitButton = form.querySelector('[type="submit"]');
+        const history = [];
+        let activeRequest = null;
+        const greeting = 'Ask me about Prasanth’s listed projects, skills, education, or activities.';
+        const addMessage = (role, text) => {
+            const message = document.createElement('p');
+            message.className = 'assistant-message';
+            message.dataset.role = role;
+            message.dataset.conversation = 'true';
+            message.textContent = text;
+            historyElement.append(message);
+            historyElement.scrollTop = historyElement.scrollHeight;
+        };
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (submitButton.disabled) return;
+            const question = input.value.trim();
+            if (!question) { input.setCustomValidity('Enter a question.'); input.reportValidity(); input.setCustomValidity(''); return; }
+            if (history.length >= 10) {
+                history.splice(0, 2);
+                historyElement.querySelectorAll('[data-conversation="true"]').forEach((message, index) => { if (index < 2) message.remove(); });
+            }
+            history.push({ role: 'user', text: question });
+            addMessage('user', question);
+            status.textContent = 'Thinking…';
+            submitButton.disabled = true;
+            const controller = new AbortController();
+            activeRequest = controller;
+            try {
+                const response = await fetch(ASSISTANT_ENDPOINT, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }), signal: controller.signal
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(payload.error || 'The assistant is temporarily unavailable.');
+                history.push({ role: 'assistant', text: payload.answer });
+                addMessage('assistant', payload.answer);
+                if (history.length > 10) history.splice(0, history.length - 10);
+                status.textContent = '';
+                input.value = '';
+            } catch (error) {
+                history.pop();
+                if (error.name !== 'AbortError') status.textContent = `${error.message} You can contact Prasanth by email instead.`;
+            } finally {
+                if (activeRequest === controller) activeRequest = null;
+                submitButton.disabled = false;
+            }
+        });
+        document.querySelectorAll('[data-assistant-prompt]').forEach((button) => button.addEventListener('click', () => {
+            input.value = button.dataset.assistantPrompt;
+            form.requestSubmit();
+        }));
+        document.getElementById('assistant-clear').addEventListener('click', () => {
+            activeRequest?.abort();
+            activeRequest = null;
+            history.length = 0;
+            historyElement.replaceChildren();
+            addMessage('assistant', greeting);
+            status.textContent = 'Conversation cleared.';
+            input.value = '';
+        });
+    }
+
+    function initBackToTop() {
+        const button = document.getElementById('back-to-top');
+        const update = () => { button.hidden = window.scrollY < 500; };
+        window.addEventListener('scroll', update, { passive: true }); update();
+        button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+
+    async function copyText(value) {
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+            return;
+        }
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Clipboard access is unavailable.');
+    }
+
+    function initShareAndInstall() {
+        const status = document.getElementById('share-status');
+        const shareButton = document.getElementById('share-portfolio');
+        const pageUrl = document.querySelector('meta[property="og:url"]')?.content || window.location.href;
+        shareButton.addEventListener('click', async () => {
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: document.title, text: 'Prasanth M P — developer portfolio', url: pageUrl });
+                    status.textContent = 'Portfolio shared.';
+                } else {
+                    await copyText(pageUrl);
+                    status.textContent = 'Portfolio link copied to clipboard.';
+                }
+            } catch (error) {
+                if (error.name !== 'AbortError') status.textContent = 'Could not share automatically. Copy the portfolio address from your browser.';
+            }
+        });
+
+        const installButton = document.getElementById('install-portfolio');
+        let installPrompt = null;
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            installPrompt = event;
+            installButton.hidden = false;
+        });
+        installButton.addEventListener('click', async () => {
+            if (!installPrompt) return;
+            installPrompt.prompt();
+            await installPrompt.userChoice;
+            installPrompt = null;
+            installButton.hidden = true;
+        });
+        window.addEventListener('appinstalled', () => {
+            installButton.hidden = true;
+            status.textContent = 'Portfolio app installed.';
+        });
+    }
+
+    function initCopyEmail() {
+        const button = document.getElementById('copy-email');
+        const toast = document.getElementById('email-toast');
+        let timer;
+        button.addEventListener('click', async () => {
+            try {
+                await copyText('prasanthdhiyanesh2@gmail.com');
+                toast.textContent = 'Email address copied';
+                toast.classList.add('show');
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+            } catch {
+                toast.textContent = 'Clipboard access is unavailable. Use the email link beside this button.';
+                toast.classList.add('show');
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => toast.classList.remove('show'), 3200);
+            }
+        });
+    }
+
+    function initNetworkStatus() {
+        const status = document.getElementById('network-status');
+        const update = () => {
+            status.hidden = navigator.onLine;
+            status.textContent = navigator.onLine ? '' : 'You are offline. Cached portfolio content remains available; live GitHub and AI features need a connection.';
+        };
+        window.addEventListener('online', update);
+        window.addEventListener('offline', update);
+        update();
+    }
+
+    function init() {
+        enhanceProjects(); enhanceSkills(); buildCertificateGallery(); initContact(); initAssistant(); initBackToTop();
+        initShareAndInstall(); initCopyEmail(); initNetworkStatus();
+        loadGitHub(); loadContributions();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+    else init();
+})();

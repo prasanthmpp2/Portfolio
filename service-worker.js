@@ -1,13 +1,16 @@
-const CACHE_NAME = 'prasanth-portfolio-v1';
+const CACHE_NAME = 'prasanth-portfolio-v3';
 const APP_BASE = new URL('./', self.registration.scope);
 const APP_FILES = [
     APP_BASE,
     new URL('index.html', APP_BASE),
+    new URL('script.js', APP_BASE),
+    new URL('404.html', APP_BASE),
     new URL('assets/image/logo.png', APP_BASE),
     new URL('assets/image/icon-192.png', APP_BASE),
     new URL('assets/image/icon-512.png', APP_BASE),
     new URL('assets/image/profile.jpg', APP_BASE),
-    new URL('resume.pdf', APP_BASE)
+    new URL('resume.pdf', APP_BASE),
+    new URL('prasanth-contact.vcf', APP_BASE)
 ];
 
 self.addEventListener('install', (event) => {

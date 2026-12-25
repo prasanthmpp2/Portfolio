@@ -12,7 +12,7 @@ import android.webkit.WebViewClient;
 import android.app.Activity;
 
 public class MainActivity extends Activity {
-    private static final String PORTFOLIO_URL = "https://prasanthmpp2.github.io/Portfolio/";
+    private static final String PORTFOLIO_URL = "https://portfolio-chi-drab-39.vercel.app/";
     private WebView webView;
 
     @Override
@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
                 String scheme = uri.getScheme();
 
                 if ("https".equalsIgnoreCase(scheme)
-                        && "prasanthmpp2.github.io".equalsIgnoreCase(uri.getHost())) {
+                        && "portfolio-chi-drab-39.vercel.app".equalsIgnoreCase(uri.getHost())) {
                     return false;
                 }
 
