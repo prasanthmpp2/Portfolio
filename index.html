@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Prasanth M P - Professional Portfolio</title>
-    <meta name="description" content="Portfolio of Prasanth M P - Web Developer, AI & ML Enthusiast, and Creative Professional">
+    <meta name="description" content="Prasanth M P - final-year Computer Science and Engineering student building AI and full-stack software projects.">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="assets/image/logo.png">
+    <link rel="apple-touch-icon" href="assets/image/icon-192.png">
+
+
     <style>
         * {
             margin: 0;
@@ -715,11 +721,12 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: 1.5rem;
+            align-items: stretch;
         }
 
         @media (min-width: 768px) {
             .skills-grid {
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 2rem;
             }
         }
@@ -731,6 +738,8 @@
             box-shadow: var(--shadow);
             transition: all 0.3s ease;
             border: 2px solid transparent;
+            min-width: 0;
+            height: 100%;
         }
 
         @media (min-width: 768px) {
@@ -756,6 +765,12 @@
             color: var(--primary);
             margin-bottom: 1.5rem;
             font-size: clamp(1.25rem, 3vw, 1.5rem);
+        }
+
+        @media (min-width: 768px) {
+            .skill-card h3 {
+                min-height: 2.6em;
+            }
         }
 
         .skill-tags {
@@ -1143,7 +1158,9 @@
     <!-- Custom Cursor (Desktop Only) -->
     <div class="cursor-dot" id="cursorDot"></div>
     <div class="cursor-outline" id="cursorOutline"></div>
-
+    <header>
+        <img src="logo.png" alt="My Website Logo" width="150">
+    </header>
     <!-- Particle Background -->
     <canvas id="particles-canvas"></canvas>
 
@@ -1173,7 +1190,7 @@
     <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-content">
-            <div class="status-badge">🟢 Available for Work</div>
+            <div class="status-badge"> Available for Work</div>
             <h1>Hi, I'm Prasanth M P</h1>
             <p class="typing-text" id="typingText"></p>
             <div class="cta-buttons">
@@ -1191,32 +1208,28 @@
             <div class="about-content">
                 <div class="about-text">
                     <p>
-                        Hello! I'm Prasanth M P, a passionate web developer and AI & ML enthusiast dedicated to creating 
-                        beautiful, functional, and user-friendly digital experiences.
+                        Hello! I'm Prasanth M P, a final-year Computer Science and Engineering student at Mangayarkarasi College of Engineering in Madurai.
                     </p>
                     <p>
-                        With expertise in modern web technologies and a keen eye for design, 
-                        I bring ideas to life through clean code and creative solutions. I specialize in 
-                        full-stack development, machine learning projects, and e-commerce platforms.
+                        I build AI and full-stack applications, including recruitment and resume tools, study assistants, and software resilience platforms. My GitHub projects use Python, TypeScript, Java, and HTML.
                     </p>
                     <p>
-                        Based in Madurai, Tamil Nadu, India, I'm actively seeking opportunities to collaborate on 
-                        exciting projects and learn from industry professionals.
+                        Based in Madurai, Tamil Nadu, India. I expect to complete my B.E. in Computer Science and Engineering in 2027.
                     </p>
-                    <a href="resume.pdf" class="btn btn-primary" style="margin-top: 1rem;">Download Resume</a>
+                    <a href="resume.pdf" class="btn btn-primary" style="margin-top: 1rem;" download="Prasanth-Resume.pdf">Download Resume</a>
                     
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-number" data-target="6">0</div>
-                            <div class="stat-label">Projects</div>
+                            <div class="stat-number" data-target="16">0</div>
+                            <div class="stat-label">Public GitHub Repositories</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-number" data-target="15">0</div>
-                            <div class="stat-label">Technologies</div>
+                            <div class="stat-number" data-target="4">0</div>
+                            <div class="stat-label">Languages in GitHub Projects</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-number" data-target="100">0</div>
-                            <div class="stat-label">Commits</div>
+                            <div class="stat-number" data-target="2027">0</div>
+                            <div class="stat-label">Expected Graduation</div>
                         </div>
                     </div>
                 </div>
@@ -1233,36 +1246,65 @@
             <h2 class="section-title">Skills & Expertise</h2>
             <div class="skills-grid">
                 <div class="skill-card">
-                    <h3>Frontend Development</h3>
-                    <div class="skill-tags">
-                        <span class="tag">HTML5</span>
-                        <span class="tag">CSS3</span>
-                        <span class="tag">JavaScript</span>
-                        <span class="tag">React</span>
-                        <span class="tag">Responsive Design</span>
-                        <span class="tag">Tailwind CSS</span>
-                    </div>
-                </div>
-                <div class="skill-card">
-                    <h3>AI & Machine Learning</h3>
+                    <h3>Programming Languages</h3>
                     <div class="skill-tags">
                         <span class="tag">Python</span>
-                        <span class="tag">TensorFlow</span>
-                        <span class="tag">Face Detection</span>
-                        <span class="tag">Image Classification</span>
-                        <span class="tag">Data Analysis</span>
-                        <span class="tag">ML Models</span>
+                        <span class="tag">TypeScript</span>
+                        <span class="tag">Java</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
                     </div>
                 </div>
                 <div class="skill-card">
-                    <h3>Tools & Technologies</h3>
+                    <h3>AI & Application Development</h3>
                     <div class="skill-tags">
+                        <span class="tag">Artificial Intelligence</span>
+                        <span class="tag">Machine Learning</span>
+                        <span class="tag">Generative AI</span>
+                        <span class="tag">AI Chatbots</span>
+                        <span class="tag">Resume Screening</span>
+                        <span class="tag">Semantic Search & Matching</span>
+                        <span class="tag">Image Classification</span>
+                        <span class="tag">Computer Vision</span>
+                        <span class="tag">Full-Stack Development</span>
+                        <span class="tag">Web Development</span>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <h3>Frameworks, Platforms & Tools</h3>
+                    <div class="skill-tags">
+                        <span class="tag">React</span>
+                        <span class="tag">Vite</span>
+                        <span class="tag">Flask</span>
+                        <span class="tag">FastAPI</span>
+                        <span class="tag">Google Apps Script</span>
+                        <span class="tag">Firebase Authentication</span>
+                        <span class="tag">Firestore</span>
+                        <span class="tag">LangGraph</span>
+                        <span class="tag">ChromaDB</span>
+                        <span class="tag">Redis / RQ</span>
+                        <span class="tag">PostgreSQL</span>
+                        <span class="tag">Docker</span>
+                        <span class="tag">Toxiproxy</span>
+                        <span class="tag">Pumba</span>
+                        <span class="tag">Chaos Toolkit</span>
+                        <span class="tag">Chaos Mesh</span>
                         <span class="tag">Git</span>
                         <span class="tag">GitHub</span>
-                        <span class="tag">VS Code</span>
-                        <span class="tag">Node.js</span>
-                        <span class="tag">npm</span>
-                        <span class="tag">Vercel</span>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <h3>Certifications & Activities</h3>
+                    <div class="skill-tags">
+                        <span class="tag">Artificial Intelligence</span>
+                        <span class="tag">Creative Thinking</span>
+                        <span class="tag">Ethical Hacking</span>
+                        <span class="tag">Artificial Emotional Intelligence</span>
+                        <span class="tag">Mini Hackathon</span>
+                        <span class="tag">Project Expo '25</span>
+                        <span class="tag">Be a Mentor Volunteering</span>
+                        <span class="tag">Bridge Volunteering</span>
                     </div>
                 </div>
             </div>
@@ -1275,42 +1317,42 @@
             <h2 class="section-title">Featured Projects</h2>
             <div class="projects-grid">
                 <div class="project-card">
-                    <div class="project-image">😷</div>
+                    <div class="project-image">🧑‍💼</div>
                     <div class="project-content">
-                        <h3>Face Mask Detection</h3>
-                        <p>AI-powered face mask detection system using machine learning and computer vision.</p>
+                        <h3>HireMind AI</h3>
+                        <p>AI recruitment platform for ATS-ready resume creation, batch resume screening, semantic job matching, candidate ranking, and interview question generation.</p>
                         <div class="project-links">
-                            <a href="https://github.com/prasanthmpp2/Face_Mask_Detection" target="_blank">GitHub →</a>
+                            <a href="https://github.com/prasanthmpp2/HireMind-AI" target="_blank" rel="noopener noreferrer">GitHub →</a>
                         </div>
                     </div>
                 </div>
                 <div class="project-card">
-                    <div class="project-image">🛒</div>
+                    <div class="project-image">⚙️</div>
                     <div class="project-content">
-                        <h3>E-Commerce Platform</h3>
-                        <p>Modern e-commerce product page with responsive design and interactive features.</p>
+                        <h3>chaoslab</h3>
+                        <p>Resilience testing platform for authoring and running experiments against configured targets, with background workers and adapters for Toxiproxy, Pumba, Chaos Toolkit, and Chaos Mesh.</p>
                         <div class="project-links">
-                            <a href="https://github.com/prasanthmpp2/E-commerce-Product-Page-1" target="_blank">GitHub →</a>
+                            <a href="https://github.com/prasanthmpp2/chaoslab" target="_blank" rel="noopener noreferrer">GitHub →</a>
                         </div>
                     </div>
                 </div>
                 <div class="project-card">
-                    <div class="project-image">🐾</div>
+                    <div class="project-image">📚</div>
                     <div class="project-content">
-                        <h3>Animal Classifier</h3>
-                        <p>Machine learning project that classifies different animals using image recognition.</p>
+                        <h3>chatbot_learn</h3>
+                        <p>Full-stack study workspace with AI chat, saved notes, voice input, chat PDF export, and an offline demo mode.</p>
                         <div class="project-links">
-                            <a href="https://github.com/prasanthmpp2/animal_classifier" target="_blank">GitHub →</a>
+                            <a href="https://github.com/prasanthmpp2/chatbot_learn" target="_blank" rel="noopener noreferrer">GitHub →</a>
                         </div>
                     </div>
                 </div>
                 <div class="project-card">
-                    <div class="project-image">❓</div>
+                    <div class="project-image">💹</div>
                     <div class="project-content">
-                        <h3>Interactive Quiz App</h3>
-                        <p>Dynamic quiz application with interactive UI and score tracking.</p>
+                        <h3>FinOS</h3>
+                        <p>Explore my FinOS project and its implementation on GitHub.</p>
                         <div class="project-links">
-                            <a href="https://github.com/prasanthmpp2/quiz" target="_blank">GitHub →</a>
+                            <a href="https://github.com/prasanthmpp2/FinOS" target="_blank" rel="noopener noreferrer">GitHub →</a>
                         </div>
                     </div>
                 </div>
@@ -1330,25 +1372,15 @@
                 <div class="contact-info">
                     <div class="contact-item">
                         <span>📧</span>
-                        <a href="mailto:prasanthdhiyanesh2@gmail.com" ">
+                        <a href="mailto:prasanthdhiyanesh2@gmail.com">
                             prasanthdhiyanesh2@gmail.com
                         </a>
-                        </path>
-                            </svg>
-                        </button>
                     </div>
                     <div class="contact-item">
                         <span>📍</span>
                         <span>Madurai, Tamil Nadu, India</span>
                     </div>
-                    <div class="contact-item">
-                        <span>📱</span>
-                        <a href="tel:+919043209409">+91 9043209409</a>
-                    </div>
                 </div>
-                
-                <!-- Toast notification -->
-                <div id="emailToast" class="email-toast">Email copied to clipboard! ✓</div>
                 
                 <div class="social-links">
                     <!-- GitHub Icon -->
@@ -1364,7 +1396,7 @@
                         </svg>
                     </a>
                     <!-- Email Icon -->
-                    <a href="mailto:prasanthdhiyanesh2@gmail.com" onclick="return handleEmailClick(event)" title="Send Email" aria-label="Send Email">
+                    <a href="mailto:prasanthdhiyanesh2@gmail.com" title="Send Email" aria-label="Send Email">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                             <path d="M0 3v18h24v-18h-24zm6.623 7.929l-4.623 5.712v-9.458l4.623 3.746zm-4.141-5.929h19.035l-9.517 7.713-9.518-7.713zm5.694 7.188l3.824 3.099 3.83-3.104 5.612 6.817h-18.779l5.513-6.812zm9.208-1.264l4.616-3.741v9.348l-4.616-5.607z"/>
                         </svg>
@@ -1377,7 +1409,7 @@
     <!-- Footer -->
     <footer>
         <div class="container">
-            <p>&copy; 2025 Prasanth M P. All rights reserved. Made by Prasanth M P</p>
+            <p>&copy; 2026 Prasanth M P. All rights reserved.</p>
         </div>
     </footer>
 
@@ -1482,10 +1514,10 @@
         // Typing Effect
         const typingText = document.getElementById('typingText');
         const phrases = [
-            'Web Developer',
             'AI & ML Enthusiast',
-            'Problem Solver',
-            'Full Stack Developer'
+            'Full Stack Developer',
+            'Web Developer',
+            'AI Application Developer'
         ];
         let phraseIndex = 0;
         let charIndex = 0;
@@ -1568,32 +1600,6 @@
             }, 10);
         }, { passive: true });
 
-       
-        function showToast() {
-            const toast = document.getElementById('emailToast');
-            toast.classList.add('show');
-            
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
-
-        // Handle Email Click with Fallback
-        function handleEmailClick(event) {
-            const mailtoLink = 'mailto:prasanthdhiyanesh2@gmail.com';
-            window.location.href = mailtoLink;
-            
-            setTimeout(() => {
-                if (document.hasFocus()) {
-                    if (confirm('Email client not configured. Copy email address to clipboard instead?')) {
-                        copyEmail();
-                    }
-                }
-            }, 500);
-            
-            return true;
-        }
-
         // Theme Toggle
         function toggleTheme() {
             document.body.classList.toggle('dark-theme');
@@ -1644,6 +1650,14 @@
             }
             lastTouchEnd = now;
         }, false);
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+                    console.error('Portfolio app could not be registered for offline use.', error);
+                });
+            });
+        }
     </script>
 </body>
 </html>
