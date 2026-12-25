@@ -86,14 +86,36 @@ export default async function handler(req, res) {
             signal: AbortSignal.timeout(20000)
         });
         if (!upstream.ok) {
-            const status = upstream.status === 429 ? 503 : 502;
-            return send(res, status, { error: 'The AI service could not answer right now. Please try again shortly.' }, allowedOrigin ? origin : '');
+            const providerPayload = await upstream.json().catch(() => ({}));
+            const providerError = providerPayload.error || {};
+            const providerMessage = String(providerError.message || 'No provider message returned.')
+                .replace(/\b(?:AIza|AQ\.)[A-Za-z0-9._-]{12,}\b/g, '[redacted]')
+                .slice(0, 500);
+            console.error('Portfolio assistant Gemini request failed.', {
+                model,
+                httpStatus: upstream.status,
+                providerStatus: providerError.status || 'unknown',
+                providerMessage
+            });
+            const userMessage = upstream.status === 401 || upstream.status === 403
+                ? 'Gemini rejected the configured API key or project access. Check GEMINI_API_KEY in Vercel and redeploy.'
+                : upstream.status === 404
+                    ? 'The configured Gemini model was not found. Check GEMINI_MODEL in Vercel.'
+                    : upstream.status === 429
+                        ? 'The Gemini API quota or rate limit was reached. Check Google AI Studio usage and try again later.'
+                        : 'Gemini could not answer this request right now. Check the Vercel Function log for the provider status.';
+            return send(res, 502, { error: userMessage, code: `GEMINI_HTTP_${upstream.status}` }, allowedOrigin ? origin : '');
         }
         const payload = await upstream.json();
         const answer = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim();
         if (!answer) return send(res, 502, { error: 'The AI service returned no answer. Please try again.' }, allowedOrigin ? origin : '');
         return send(res, 200, { answer }, allowedOrigin ? origin : '');
-    } catch {
+    } catch (error) {
+        console.error('Portfolio assistant Gemini request failed before a response.', {
+            model,
+            errorName: error?.name || 'unknown',
+            errorMessage: String(error?.message || 'Unknown upstream error').slice(0, 300)
+        });
         return send(res, 503, { error: 'The AI service is temporarily unavailable. Please try again shortly.' }, allowedOrigin ? origin : '');
     }
 }

@@ -52,6 +52,15 @@ The Vercel deployment and Android app use `https://portfolio-chi-drab-39.vercel.
 
 The assistant is grounded in the public portfolio facts embedded in `api/assistant.js`; unknown details should be reported as unavailable. The browser never receives the Gemini API key. GitHub profile data is public and loaded at runtime from GitHub's public API. Contribution history is loaded from `github-contributions-api.jogruber.de`, with a direct GitHub profile link available if that service is unavailable.
 
+### AI assistant troubleshooting
+
+The deployment build log does not contain Gemini request results. Open the Vercel deployment's **Functions** runtime log and search for `Portfolio assistant Gemini request failed` after submitting an assistant question. The log records the HTTP status and sanitized provider error, never the API key or question.
+
+- HTTP 401/403: verify the `GEMINI_API_KEY` value in Vercel is a valid Gemini API key and is set for Production, then redeploy.
+- HTTP 404: verify `GEMINI_MODEL`; the default is `gemini-3.8-flash`.
+- HTTP 429: check the model's Google AI Studio quota/rate limits.
+- HTTP 5xx or timeout: retry later and check the Vercel Function runtime log.
+
 The contact form validates its fields and opens the visitor's email app with a prefilled message to `prasanthdhiyanesh2@gmail.com`. It does not transmit email by itself.
 
 ## Local preview
