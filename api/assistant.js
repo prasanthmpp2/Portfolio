@@ -63,7 +63,8 @@ export default async function handler(req, res) {
                 newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
                 bidiGenerateContentSetup: {
                     model: `models/${model}`,
-                    generationConfig: { responseModalities: ['TEXT'], maxOutputTokens: 500 },
+                    generationConfig: { responseModalities: ['AUDIO'], maxOutputTokens: 500 },
+                    outputAudioTranscription: {},
                     systemInstruction: { parts: [{ text: PROFILE_CONTEXT }] }
                 }
             }),

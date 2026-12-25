@@ -312,7 +312,8 @@
                     socket.addEventListener('open', () => {
                         socket.send(JSON.stringify({ setup: {
                             model: `models/${payload.model}`,
-                            generationConfig: { responseModalities: ['TEXT'], maxOutputTokens: 500 }
+                            generationConfig: { responseModalities: ['AUDIO'], maxOutputTokens: 500 },
+                            outputAudioTranscription: {}
                         } }));
                     });
                     socket.addEventListener('message', async (event) => {
