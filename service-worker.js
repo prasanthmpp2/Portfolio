@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prasanth-portfolio-v3';
+const CACHE_NAME = 'prasanth-portfolio-v4';
 const APP_BASE = new URL('./', self.registration.scope);
 const APP_FILES = [
     APP_BASE,

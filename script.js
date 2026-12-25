@@ -285,15 +285,63 @@
             status.textContent = 'Thinking…';
             submitButton.disabled = true;
             const controller = new AbortController();
-            activeRequest = controller;
+            let socket = null;
+            activeRequest = { abort: () => { controller.abort(); socket?.close(); } };
             try {
                 const response = await fetch(ASSISTANT_ENDPOINT, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }), signal: controller.signal
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: controller.signal
                 });
                 const payload = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(payload.error || 'The assistant is temporarily unavailable.');
-                history.push({ role: 'assistant', text: payload.answer });
-                addMessage('assistant', payload.answer);
+                if (!payload.token || !payload.model) throw new Error('Gemini did not return a valid Live session token.');
+                const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(payload.token)}`;
+                const answer = await new Promise((resolve, reject) => {
+                    let answerText = '';
+                    let setupComplete = false;
+                    let settled = false;
+                    const timeout = window.setTimeout(() => finish(new Error('Gemini Live timed out. Please try again.')), 45000);
+                    const finish = (error, value) => {
+                        if (settled) return;
+                        settled = true;
+                        window.clearTimeout(timeout);
+                        if (error) reject(error); else resolve(value);
+                        socket?.close();
+                    };
+                    controller.signal.addEventListener('abort', () => finish(new DOMException('Request aborted.', 'AbortError')), { once: true });
+                    socket = new WebSocket(wsUrl);
+                    socket.addEventListener('open', () => {
+                        socket.send(JSON.stringify({ setup: {
+                            model: `models/${payload.model}`,
+                            generationConfig: { responseModalities: ['TEXT'], temperature: 0.2, maxOutputTokens: 500 }
+                        } }));
+                    });
+                    socket.addEventListener('message', (event) => {
+                        let packet;
+                        try { packet = JSON.parse(event.data); } catch { return; }
+                        if (packet.error) {
+                            finish(new Error(packet.error.message || 'Gemini Live rejected the session.'));
+                            return;
+                        }
+                        if (packet.setupComplete && !setupComplete) {
+                            setupComplete = true;
+                            const turns = history.map((item) => ({ role: item.role === 'assistant' ? 'model' : 'user', parts: [{ text: item.text }] }));
+                            socket.send(JSON.stringify({ clientContent: { turns, turnComplete: true } }));
+                        }
+                        const parts = packet.serverContent?.modelTurn?.parts || [];
+                        for (const part of parts) if (typeof part.text === 'string') answerText += part.text;
+                        if (packet.serverContent?.turnComplete) {
+                            const finalAnswer = answerText.trim();
+                            if (!finalAnswer) finish(new Error('Gemini Live returned no answer. Please try again.'));
+                            else finish(null, finalAnswer);
+                        }
+                    });
+                    socket.addEventListener('error', () => finish(new Error('Could not connect to Gemini Live. Check the Vercel API key and try again.')));
+                    socket.addEventListener('close', (event) => {
+                        if (!settled) finish(new Error(event.reason || `Gemini Live closed the connection (${event.code}).`));
+                    });
+                });
+                history.push({ role: 'assistant', text: answer });
+                addMessage('assistant', answer);
                 if (history.length > 10) history.splice(0, history.length - 10);
                 status.textContent = '';
                 input.value = '';
@@ -301,7 +349,7 @@
                 history.pop();
                 if (error.name !== 'AbortError') status.textContent = `${error.message} You can contact Prasanth by email instead.`;
             } finally {
-                if (activeRequest === controller) activeRequest = null;
+                if (activeRequest?.abort) activeRequest = null;
                 submitButton.disabled = false;
             }
         });

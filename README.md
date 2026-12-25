@@ -32,7 +32,7 @@ The code is one repository and one small application, without separate microserv
 - Native portfolio sharing with clipboard fallback, copy-email action, and offline connection status.
 - Validated contact form that opens the visitor’s email app with a prefilled message to `prasanthdhiyanesh2@gmail.com`.
 - Custom 404 page, social sharing metadata and Person structured data, back-to-top control, and PWA install/offline files.
-- Multi-turn AI portfolio assistant with suggested questions, conversation reset, and grounding in the profile and project facts listed in `api/assistant.js`.
+- Multi-turn AI portfolio assistant using the Gemini Live WebSocket API, suggested questions, conversation reset, and grounding in the profile and project facts listed in `api/assistant.js`.
 
 Project screenshots and certificate scans were not available in the repository or public profile data used for this update, so the portfolio does not fabricate them. Add real image files and verification URLs before publishing those materials.
 
@@ -44,20 +44,20 @@ The Gemini credential is read only by the server function and must never be adde
 
 1. Import this repository into Vercel and deploy the project root with the `Other` framework preset and no build command. Vercel detects `api/assistant.js` as a serverless function.
 2. In the Vercel project settings, add `GEMINI_API_KEY` as a sensitive environment variable for the environments you deploy. Create the key through Google AI Studio.
-3. Optionally set `GEMINI_MODEL` (defaults to `gemini-3.8-flash`). Set `ALLOWED_ORIGIN` to the exact deployed portfolio origin if it differs from the included portfolio/Vercel URLs. Same-origin Vercel requests do not need CORS configuration.
+3. Set `GEMINI_MODEL` to `gemini-4-live` for the Gemini Live assistant. The server defaults to this model. Set `ALLOWED_ORIGIN` to the exact deployed portfolio origin if it differs from the included portfolio/Vercel URLs. Same-origin Vercel requests do not need CORS configuration.
 4. Redeploy after changing environment variables.
 5. If the Vercel project gets a different production URL, update the Vercel host in `android/app/src/main/java/com/prasanthmpp2/portfolio/MainActivity.java`. The Vercel frontend calls `/api/assistant` on its own origin. The GitHub Pages copy uses the configured Vercel API URL as a fallback.
 
 The Vercel deployment and Android app use `https://portfolio-chi-drab-39.vercel.app/`. Connect the repository to that Vercel project so pushes deploy the site and its API together. GitHub Pages remains static-only and does not serve the API function itself.
 
-The assistant is grounded in the public portfolio facts embedded in `api/assistant.js`; unknown details should be reported as unavailable. The browser never receives the Gemini API key. GitHub profile data is public and loaded at runtime from GitHub's public API. Contribution history is loaded from `github-contributions-api.jogruber.de`, with a direct GitHub profile link available if that service is unavailable.
+The assistant is grounded in the public portfolio facts embedded in `api/assistant.js`; unknown details should be reported as unavailable. The Vercel function exchanges the Gemini API key for a short-lived, single-use Live API token, which the browser uses to open the Gemini Live WebSocket. The browser never receives the Gemini API key. GitHub profile data is public and loaded at runtime from GitHub's public API. Contribution history is loaded from `github-contributions-api.jogruber.de`, with a direct GitHub profile link available if that service is unavailable.
 
 ### AI assistant troubleshooting
 
-The deployment build log does not contain Gemini request results. Open the Vercel deployment's **Functions** runtime log and search for `Portfolio assistant Gemini request failed` after submitting an assistant question. The log records the HTTP status and sanitized provider error, never the API key or question.
+The deployment build log does not contain Gemini request results. Open the Vercel deployment's **Functions** runtime log and search for `Portfolio assistant Live token request failed` after submitting an assistant question. The log records the HTTP status and provider status, never the API key or question.
 
 - HTTP 401/403: verify the `GEMINI_API_KEY` value in Vercel is a valid Gemini API key and is set for Production, then redeploy.
-- HTTP 404: verify `GEMINI_MODEL`; the default is `gemini-3.8-flash`.
+- HTTP 404 or Live setup failure: verify `GEMINI_MODEL` is set to `gemini-4-live` and that the Gemini API key's Google project can use the Live API.
 - HTTP 429: check the model's Google AI Studio quota/rate limits.
 - HTTP 5xx or timeout: retry later and check the Vercel Function runtime log.
 

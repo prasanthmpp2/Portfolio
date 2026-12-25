@@ -26,7 +26,7 @@ function send(res, status, body, origin) {
         res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     }
-    res.json(body);
+    return res.json(body);
 }
 
 export default async function handler(req, res) {
@@ -45,76 +45,52 @@ export default async function handler(req, res) {
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
         return res.end();
     }
-    if (req.method !== 'POST') return send(res, 405, { error: 'Use POST to ask a question.' });
+    if (req.method !== 'POST') return send(res, 405, { error: 'Use POST to start an assistant session.' });
     if (origin && !allowedOrigin) return send(res, 403, { error: 'This portfolio origin is not allowed.' });
     if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: 'The assistant is not configured yet. Add GEMINI_API_KEY to the Vercel project environment.' }, allowedOrigin ? origin : '');
 
-    let body = req.body;
-    if (typeof body === 'string') {
-        if (body.length > 65000) return send(res, 413, { error: 'Conversation is too long.' }, allowedOrigin ? origin : '');
-        try { body = JSON.parse(body); } catch { return send(res, 400, { error: 'Request body must be valid JSON.' }, allowedOrigin ? origin : ''); }
-    }
-    const question = typeof body?.question === 'string' ? body.question.trim() : '';
-    let conversation;
-    if (Array.isArray(body?.messages)) {
-        const messages = body.messages;
-        if (!messages.length || messages.length > 10) return send(res, 400, { error: 'Conversation history must contain 1–10 messages.' }, allowedOrigin ? origin : '');
-        if (messages.some((message, index) => {
-            const expectedRole = index % 2 === 0 ? 'user' : 'assistant';
-            const maximumLength = message?.role === 'assistant' ? 6000 : 1000;
-            return !message || message.role !== expectedRole || typeof message.text !== 'string' || !message.text.trim() || message.text.length > maximumLength;
-        }) || messages[messages.length - 1].role !== 'user') {
-            return send(res, 400, { error: 'Conversation messages are invalid.' }, allowedOrigin ? origin : '');
-        }
-        if (messages[messages.length - 1].text.trim().length > 1000) return send(res, 400, { error: 'Questions must be 1–1000 characters.' }, allowedOrigin ? origin : '');
-        conversation = messages.map((message) => ({ role: message.role === 'assistant' ? 'model' : 'user', parts: [{ text: message.text.trim() }] }));
-    } else {
-        if (!question || question.length > 1000) return send(res, 400, { error: 'Enter a question of 1–1000 characters.' }, allowedOrigin ? origin : '');
-        conversation = [{ role: 'user', parts: [{ text: question }] }];
-    }
+    const model = (process.env.GEMINI_MODEL || 'gemini-4-live').replace(/^models\//, '').trim();
+    if (!/^[a-zA-Z0-9._-]+$/.test(model)) return send(res, 500, { error: 'GEMINI_MODEL contains unsupported characters.' }, allowedOrigin ? origin : '');
 
-    const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
     try {
-        const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        const now = Date.now();
+        const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
             body: JSON.stringify({
-                systemInstruction: { parts: [{ text: PROFILE_CONTEXT }] },
-                contents: conversation,
-                generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+                uses: 1,
+                expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
+                newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
+                bidiGenerateContentSetup: {
+                    model: `models/${model}`,
+                    generationConfig: { responseModalities: ['TEXT'], temperature: 0.2, maxOutputTokens: 500 },
+                    systemInstruction: { parts: [{ text: PROFILE_CONTEXT }] }
+                }
             }),
-            signal: AbortSignal.timeout(20000)
+            signal: AbortSignal.timeout(12000)
         });
-        if (!upstream.ok) {
-            const providerPayload = await upstream.json().catch(() => ({}));
-            const providerError = providerPayload.error || {};
-            const providerMessage = String(providerError.message || 'No provider message returned.')
-                .replace(/\b(?:AIza|AQ\.)[A-Za-z0-9._-]{12,}\b/g, '[redacted]')
-                .slice(0, 500);
-            console.error('Portfolio assistant Gemini request failed.', {
+        const payload = await upstream.json().catch(() => ({}));
+        if (!upstream.ok || typeof payload.name !== 'string') {
+            const providerError = payload.error || {};
+            console.error('Portfolio assistant Live token request failed.', {
                 model,
                 httpStatus: upstream.status,
                 providerStatus: providerError.status || 'unknown',
-                providerMessage
+                providerMessage: String(providerError.message || 'No provider message returned.').slice(0, 300)
             });
             const userMessage = upstream.status === 401 || upstream.status === 403
                 ? 'Gemini rejected the configured API key or project access. Check GEMINI_API_KEY in Vercel and redeploy.'
-                : upstream.status === 404
-                    ? 'The configured Gemini model was not found. Check GEMINI_MODEL in Vercel.'
-                    : upstream.status === 429
-                        ? 'The Gemini API quota or rate limit was reached. Check Google AI Studio usage and try again later.'
-                        : 'Gemini could not answer this request right now. Check the Vercel Function log for the provider status.';
-            return send(res, 502, { error: userMessage, code: `GEMINI_HTTP_${upstream.status}` }, allowedOrigin ? origin : '');
+                : upstream.status === 429
+                    ? 'The Gemini API quota or rate limit was reached. Check Google AI Studio usage and try again later.'
+                    : 'Gemini could not start a Live session. Check the Vercel Function log for the provider status.';
+            return send(res, 502, { error: userMessage }, allowedOrigin ? origin : '');
         }
-        const payload = await upstream.json();
-        const answer = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim();
-        if (!answer) return send(res, 502, { error: 'The AI service returned no answer. Please try again.' }, allowedOrigin ? origin : '');
-        return send(res, 200, { answer }, allowedOrigin ? origin : '');
+        return send(res, 200, { token: payload.name, model }, allowedOrigin ? origin : '');
     } catch (error) {
-        console.error('Portfolio assistant Gemini request failed before a response.', {
+        console.error('Portfolio assistant Live token request failed before a response.', {
             model,
             errorName: error?.name || 'unknown',
-            errorMessage: String(error?.message || 'Unknown upstream error').slice(0, 300)
+            errorMessage: String(error?.message || 'Unknown upstream error').slice(0, 250)
         });
         return send(res, 503, { error: 'The AI service is temporarily unavailable. Please try again shortly.' }, allowedOrigin ? origin : '');
     }
