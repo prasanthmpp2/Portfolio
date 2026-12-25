@@ -63,7 +63,7 @@ export default async function handler(req, res) {
                 newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
                 bidiGenerateContentSetup: {
                     model: `models/${model}`,
-                    generationConfig: { responseModalities: ['TEXT'], temperature: 0.2, maxOutputTokens: 500 },
+                    generationConfig: { responseModalities: ['TEXT'], maxOutputTokens: 500 },
                     systemInstruction: { parts: [{ text: PROFILE_CONTEXT }] }
                 }
             }),

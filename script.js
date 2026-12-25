@@ -261,6 +261,10 @@
         const submitButton = form.querySelector('[type="submit"]');
         const history = [];
         let activeRequest = null;
+        let socket = null;
+        let connectPromise = null;
+        let activeTurn = null;
+        let idleCloseTimer = 0;
         const greeting = 'Ask me about Prasanth’s listed projects, skills, education, or activities.';
         const addMessage = (role, text) => {
             const message = document.createElement('p');
@@ -270,83 +274,147 @@
             message.textContent = text;
             historyElement.append(message);
             historyElement.scrollTop = historyElement.scrollHeight;
+            return message;
+        };
+        const closeSession = () => {
+            window.clearTimeout(idleCloseTimer);
+            idleCloseTimer = 0;
+            const oldSocket = socket;
+            socket = null;
+            if (oldSocket && oldSocket.readyState < WebSocket.CLOSING) oldSocket.close(1000, 'Assistant session closed');
+        };
+        const connect = async (signal) => {
+            if (socket?.readyState === WebSocket.OPEN) return;
+            if (connectPromise) return connectPromise;
+            connectPromise = (async () => {
+                const response = await fetch(ASSISTANT_ENDPOINT, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(payload.error || 'The assistant is temporarily unavailable.');
+                if (!payload.token || !payload.model) throw new Error('Gemini did not return a valid Live session token.');
+                if (signal.aborted) throw new DOMException('Request aborted.', 'AbortError');
+                const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(payload.token)}`;
+                await new Promise((resolve, reject) => {
+                    let settled = false;
+                    const timeout = window.setTimeout(() => finish(new Error('Gemini Live connection timed out. Please try again.')), 15000);
+                    const finish = (error) => {
+                        if (settled) return;
+                        settled = true;
+                        window.clearTimeout(timeout);
+                        signal.removeEventListener('abort', abortConnection);
+                        if (error) reject(error); else resolve();
+                        if (error) closeSession();
+                    };
+                    const abortConnection = () => finish(new DOMException('Request aborted.', 'AbortError'));
+                    signal.addEventListener('abort', abortConnection, { once: true });
+                    socket = new WebSocket(wsUrl);
+                    socket.addEventListener('open', () => {
+                        socket.send(JSON.stringify({ setup: {
+                            model: `models/${payload.model}`,
+                            generationConfig: { responseModalities: ['TEXT'], maxOutputTokens: 500 }
+                        } }));
+                    });
+                    socket.addEventListener('message', async (event) => {
+                        let packet;
+                        try {
+                            const raw = typeof event.data === 'string' ? event.data : await event.data.text();
+                            packet = JSON.parse(raw);
+                        } catch { return; }
+                        if (packet.error) {
+                            const detail = packet.error.message || 'Gemini Live rejected the session.';
+                            if (!settled) finish(new Error(detail));
+                            else if (activeTurn) activeTurn.reject(new Error(detail));
+                            closeSession();
+                            return;
+                        }
+                        if (packet.setupComplete && !settled) {
+                            finish();
+                            return;
+                        }
+                        if (!activeTurn) return;
+                        const parts = packet.serverContent?.modelTurn?.parts || [];
+                        const textParts = parts.map((part) => typeof part.text === 'string' ? part.text : '').join('');
+                        const transcription = packet.serverContent?.outputTranscription?.text;
+                        if (textParts) activeTurn.text += textParts;
+                        else if (typeof transcription === 'string') activeTurn.text += transcription;
+                        if (activeTurn.text) {
+                            activeTurn.message.textContent = activeTurn.text;
+                            historyElement.scrollTop = historyElement.scrollHeight;
+                        }
+                        if (packet.serverContent?.turnComplete) {
+                            const answer = activeTurn.text.trim();
+                            if (answer) activeTurn.resolve(answer);
+                            else activeTurn.reject(new Error('Gemini Live ended the turn without reply text. Please retry.'));
+                        }
+                    });
+                    socket.addEventListener('error', () => {
+                        const error = new Error('Could not connect to Gemini Live. Check the Vercel deployment and try again.');
+                        if (!settled) finish(error);
+                        else if (activeTurn) activeTurn.reject(error);
+                        closeSession();
+                    });
+                    socket.addEventListener('close', (event) => {
+                        if (!settled) finish(new Error(event.reason || `Gemini Live closed the connection (${event.code}).`));
+                        else if (socket?.readyState === WebSocket.CLOSED) {
+                            socket = null;
+                            if (activeTurn) activeTurn.reject(new Error(event.reason || `Gemini Live closed the connection (${event.code}).`));
+                        }
+                    });
+                });
+            })();
+            try { await connectPromise; }
+            finally { connectPromise = null; }
         };
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             if (submitButton.disabled) return;
             const question = input.value.trim();
             if (!question) { input.setCustomValidity('Enter a question.'); input.reportValidity(); input.setCustomValidity(''); return; }
-            if (history.length >= 10) {
-                history.splice(0, 2);
-                historyElement.querySelectorAll('[data-conversation="true"]').forEach((message, index) => { if (index < 2) message.remove(); });
-            }
             history.push({ role: 'user', text: question });
             addMessage('user', question);
-            status.textContent = 'Thinking…';
+            const responseMessage = addMessage('assistant', 'Connecting to Gemini Live…');
+            status.textContent = 'Starting a secure Live session…';
             submitButton.disabled = true;
             const controller = new AbortController();
-            let socket = null;
             activeRequest = { abort: () => { controller.abort(); socket?.close(); } };
             try {
-                const response = await fetch(ASSISTANT_ENDPOINT, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: controller.signal
-                });
-                const payload = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(payload.error || 'The assistant is temporarily unavailable.');
-                if (!payload.token || !payload.model) throw new Error('Gemini did not return a valid Live session token.');
-                const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(payload.token)}`;
+                if (!socket || socket.readyState !== WebSocket.OPEN) status.textContent = 'Connecting to Gemini Live…';
+                await connect(controller.signal);
+                if (controller.signal.aborted) throw new DOMException('Request aborted.', 'AbortError');
+                clearTimeout(idleCloseTimer);
+                status.textContent = 'Gemini is writing…';
+                responseMessage.textContent = 'Gemini is writing…';
                 const answer = await new Promise((resolve, reject) => {
-                    let answerText = '';
-                    let setupComplete = false;
-                    let settled = false;
-                    const timeout = window.setTimeout(() => finish(new Error('Gemini Live timed out. Please try again.')), 45000);
-                    const finish = (error, value) => {
-                        if (settled) return;
-                        settled = true;
-                        window.clearTimeout(timeout);
-                        if (error) reject(error); else resolve(value);
-                        socket?.close();
+                    const turnTimeout = window.setTimeout(() => {
+                        if (activeTurn?.message === responseMessage) activeTurn = null;
+                        closeSession();
+                        reject(new Error('Gemini Live timed out. Please retry your question.'));
+                    }, 30000);
+                    activeTurn = {
+                        text: '',
+                        message: responseMessage,
+                        resolve: (text) => { window.clearTimeout(turnTimeout); if (activeTurn?.message === responseMessage) activeTurn = null; resolve(text); },
+                        reject: (error) => { window.clearTimeout(turnTimeout); if (activeTurn?.message === responseMessage) activeTurn = null; reject(error); }
                     };
-                    controller.signal.addEventListener('abort', () => finish(new DOMException('Request aborted.', 'AbortError')), { once: true });
-                    socket = new WebSocket(wsUrl);
-                    socket.addEventListener('open', () => {
-                        socket.send(JSON.stringify({ setup: {
-                            model: `models/${payload.model}`,
-                            generationConfig: { responseModalities: ['TEXT'], temperature: 0.2, maxOutputTokens: 500 }
-                        } }));
-                    });
-                    socket.addEventListener('message', (event) => {
-                        let packet;
-                        try { packet = JSON.parse(event.data); } catch { return; }
-                        if (packet.error) {
-                            finish(new Error(packet.error.message || 'Gemini Live rejected the session.'));
-                            return;
-                        }
-                        if (packet.setupComplete && !setupComplete) {
-                            setupComplete = true;
-                            const turns = history.map((item) => ({ role: item.role === 'assistant' ? 'model' : 'user', parts: [{ text: item.text }] }));
-                            socket.send(JSON.stringify({ clientContent: { turns, turnComplete: true } }));
-                        }
-                        const parts = packet.serverContent?.modelTurn?.parts || [];
-                        for (const part of parts) if (typeof part.text === 'string') answerText += part.text;
-                        if (packet.serverContent?.turnComplete) {
-                            const finalAnswer = answerText.trim();
-                            if (!finalAnswer) finish(new Error('Gemini Live returned no answer. Please try again.'));
-                            else finish(null, finalAnswer);
-                        }
-                    });
-                    socket.addEventListener('error', () => finish(new Error('Could not connect to Gemini Live. Check the Vercel API key and try again.')));
-                    socket.addEventListener('close', (event) => {
-                        if (!settled) finish(new Error(event.reason || `Gemini Live closed the connection (${event.code}).`));
-                    });
+                    controller.signal.addEventListener('abort', () => {
+                        if (activeTurn?.message === responseMessage) activeTurn.reject(new DOMException('Request aborted.', 'AbortError'));
+                    }, { once: true });
+                    try { socket.send(JSON.stringify({ realtimeInput: { text: question } })); }
+                    catch (error) { activeTurn.reject(error); }
                 });
                 history.push({ role: 'assistant', text: answer });
-                addMessage('assistant', answer);
-                if (history.length > 10) history.splice(0, history.length - 10);
+                responseMessage.textContent = answer;
+                if (history.length > 20) {
+                    history.splice(0, 2);
+                    historyElement.querySelectorAll('[data-conversation="true"]').forEach((message, index) => { if (index < 2) message.remove(); });
+                }
                 status.textContent = '';
                 input.value = '';
+                idleCloseTimer = window.setTimeout(closeSession, 3 * 60 * 1000);
             } catch (error) {
-                history.pop();
+                if (history[history.length - 1]?.role === 'user' && history[history.length - 1].text === question) history.pop();
+                if (responseMessage.isConnected) responseMessage.remove();
                 if (error.name !== 'AbortError') status.textContent = `${error.message} You can contact Prasanth by email instead.`;
             } finally {
                 if (activeRequest?.abort) activeRequest = null;
@@ -360,6 +428,8 @@
         document.getElementById('assistant-clear').addEventListener('click', () => {
             activeRequest?.abort();
             activeRequest = null;
+            activeTurn = null;
+            closeSession();
             history.length = 0;
             historyElement.replaceChildren();
             addMessage('assistant', greeting);
@@ -464,7 +534,19 @@
     function init() {
         enhanceProjects(); enhanceSkills(); buildCertificateGallery(); initContact(); initAssistant(); initBackToTop();
         initShareAndInstall(); initCopyEmail(); initNetworkStatus();
-        loadGitHub(); loadContributions();
+        const liveDataSection = document.getElementById('github');
+        if ('IntersectionObserver' in window && liveDataSection) {
+            const liveDataObserver = new IntersectionObserver((entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return;
+                liveDataObserver.disconnect();
+                loadGitHub();
+                loadContributions();
+            }, { rootMargin: '500px 0px' });
+            liveDataObserver.observe(liveDataSection);
+        } else {
+            loadGitHub();
+            loadContributions();
+        }
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

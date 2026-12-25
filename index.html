@@ -1829,7 +1829,7 @@
                     </div>
                 </div>
                 <div class="about-image">
-                    <img src="assets/image/profile.jpg" alt="Prasanth M P">
+                    <img src="assets/image/profile.jpg" alt="Prasanth M P" width="587" height="998" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>
@@ -2375,16 +2375,6 @@
                 }
             });
         });
-
-        // Prevent zoom on double-tap for iOS
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', (e) => {
-            const now = Date.now();
-            if (now - lastTouchEnd <= 300) {
-                e.preventDefault();
-            }
-            lastTouchEnd = now;
-        }, false);
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

@@ -50,7 +50,9 @@ The Gemini credential is read only by the server function and must never be adde
 
 The Vercel deployment and Android app use `https://portfolio-chi-drab-39.vercel.app/`. Connect the repository to that Vercel project so pushes deploy the site and its API together. GitHub Pages remains static-only and does not serve the API function itself.
 
-The assistant is grounded in the public portfolio facts embedded in `api/assistant.js`; unknown details should be reported as unavailable. The Vercel function exchanges the Gemini API key for a short-lived, single-use Live API token, which the browser uses to open the Gemini Live WebSocket. The browser never receives the Gemini API key. GitHub profile data is public and loaded at runtime from GitHub's public API. Contribution history is loaded from `github-contributions-api.jogruber.de`, with a direct GitHub profile link available if that service is unavailable.
+The assistant is grounded in the public portfolio facts embedded in `api/assistant.js`; unknown details should be reported as unavailable. The Vercel function exchanges the Gemini API key for a short-lived, single-use Live API token, which the browser uses to open the Gemini Live WebSocket. The browser never receives the Gemini API key. One Live session handles follow-up questions and closes after three idle minutes. GitHub profile data is public and loads when the GitHub section approaches the viewport; contribution history is loaded at the same time from `github-contributions-api.jogruber.de`, with a direct GitHub profile link available if either service is unavailable.
+
+The local profile photograph is optimized as JPEG, declared with its intrinsic dimensions to reduce layout shift, and loaded lazily. The service worker precaches the page shell and resume without downloading the large profile photo and 512-pixel icon as part of initial offline setup.
 
 ### AI assistant troubleshooting
 
