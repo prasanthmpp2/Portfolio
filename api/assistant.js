@@ -1,6 +1,6 @@
 const ALLOWED_ORIGINS = new Set([
     'https://prasanthmpp2.github.io',
-    'https://portfolio-chi-drab-39.vercel.app',
+    'https://portfolio-rouge-eight-lgcb5nj8f7.vercel.app',
     'http://localhost:3000',
     'http://127.0.0.1:3000'
 ]);

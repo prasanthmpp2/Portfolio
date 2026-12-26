@@ -48,7 +48,7 @@ The Gemini credential is read only by the server function and must never be adde
 4. Redeploy after changing environment variables.
 5. If the Vercel project gets a different production URL, update the Vercel host in `android/app/src/main/java/com/prasanthmpp2/portfolio/MainActivity.java`. The Vercel frontend calls `/api/assistant` on its own origin. The GitHub Pages copy uses the configured Vercel API URL as a fallback.
 
-The Vercel deployment and Android app use `https://portfolio-chi-drab-39.vercel.app/`. Connect the repository to that Vercel project so pushes deploy the site and its API together. GitHub Pages remains static-only and does not serve the API function itself.
+The Vercel deployment and Android app use `https://portfolio-rouge-eight-lgcb5nj8f7.vercel.app/`. Connect the repository to that Vercel project so pushes deploy the site and its API together. GitHub Pages remains static-only and does not serve the API function itself.
 
 The assistant is grounded in the public portfolio facts embedded in `api/assistant.js`; unknown details should be reported as unavailable. The Vercel function exchanges the Gemini API key for a short-lived, single-use Live API token, which the browser uses to open the Gemini Live WebSocket. The browser never receives the Gemini API key. Gemini 4 Live requires audio output, so the assistant displays Gemini's output transcription as text and does not play the generated audio. One Live session handles follow-up questions and closes after three idle minutes. GitHub profile data is public and loads when the GitHub section approaches the viewport; contribution history is loaded at the same time from `github-contributions-api.jogruber.de`, with a direct GitHub profile link available if either service is unavailable.
 

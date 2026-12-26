@@ -19,8 +19,8 @@ import android.widget.Toast;
 import android.app.Activity;
 
 public class MainActivity extends Activity {
-    private static final String PORTFOLIO_URL = "https://portfolio-chi-drab-39.vercel.app/";
-    private static final String PORTFOLIO_HOST = "portfolio-chi-drab-39.vercel.app";
+    private static final String PORTFOLIO_URL = "https://portfolio-rouge-eight-lgcb5nj8f7.vercel.app/";
+    private static final String PORTFOLIO_HOST = "portfolio-rouge-eight-lgcb5nj8f7.vercel.app";
     private static final int STORAGE_PERMISSION_REQUEST = 1001;
     private WebView webView;
     private Uri pendingDownload;

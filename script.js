@@ -3,7 +3,7 @@
 
     const USER = 'prasanthmpp2';
     const ASSISTANT_ENDPOINT = window.location.hostname === 'prasanthmpp2.github.io'
-        ? 'https://portfolio-chi-drab-39.vercel.app/api/assistant'
+        ? 'https://portfolio-rouge-eight-lgcb5nj8f7.vercel.app/api/assistant'
         : '/api/assistant';
     const projectDetails = {
         'HireMind AI': { category: 'ai', tech: ['React', 'TypeScript', 'Flask', 'LangGraph', 'ChromaDB'], problem: 'Recruitment workflows need a way to prepare resumes and review applicants consistently.', solution: 'A project for ATS-ready resumes, batch screening, semantic job matching, candidate ranking, and interview questions.' },
