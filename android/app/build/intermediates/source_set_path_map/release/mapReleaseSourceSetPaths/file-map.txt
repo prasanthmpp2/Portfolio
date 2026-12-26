@@ -1,0 +1,7 @@
+com.prasanthmpp2.portfolio.app-pngs-0 C:\Users\prasa\Downloads\Portfolio\android\app\build\generated\res\pngs\release
+com.prasanthmpp2.portfolio.app-resValues-1 C:\Users\prasa\Downloads\Portfolio\android\app\build\generated\res\resValues\release
+com.prasanthmpp2.portfolio.app-packageReleaseResources-2 C:\Users\prasa\Downloads\Portfolio\android\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+com.prasanthmpp2.portfolio.app-packageReleaseResources-3 C:\Users\prasa\Downloads\Portfolio\android\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+com.prasanthmpp2.portfolio.app-release-4 C:\Users\prasa\Downloads\Portfolio\android\app\build\intermediates\merged_res\release\mergeReleaseResources
+com.prasanthmpp2.portfolio.app-main-5 C:\Users\prasa\Downloads\Portfolio\android\app\src\main\res
+com.prasanthmpp2.portfolio.app-release-6 C:\Users\prasa\Downloads\Portfolio\android\app\src\release\res

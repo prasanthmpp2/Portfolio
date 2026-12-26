@@ -1,0 +1,57 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.prasanthmpp2.portfolio"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:3:5-67
+11-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:3:22-64
+12    <uses-permission
+12-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:4:5-108
+13        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+13-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:4:22-78
+14        android:maxSdkVersion="28" />
+14-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:4:79-105
+15
+16    <application
+16-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:6:5-22:19
+17        android:allowBackup="false"
+17-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:7:9-36
+18        android:extractNativeLibs="false"
+19        android:icon="@drawable/ic_launcher"
+19-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:8:9-45
+20        android:label="Prasanth Portfolio"
+20-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:9:9-43
+21        android:supportsRtl="true"
+21-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:10:9-35
+22        android:theme="@style/AppTheme"
+22-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:11:9-40
+23        android:usesCleartextTraffic="false" >
+23-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:12:9-45
+24        <activity
+24-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:13:9-21:20
+25            android:name="com.prasanthmpp2.portfolio.MainActivity"
+25-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:14:13-41
+26            android:configChanges="keyboardHidden|orientation|screenSize"
+26-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:15:13-74
+27            android:exported="true" >
+27-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:16:13-36
+28            <intent-filter>
+28-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:17:13-20:29
+29                <action android:name="android.intent.action.MAIN" />
+29-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:18:17-69
+29-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:18:25-66
+30
+31                <category android:name="android.intent.category.LAUNCHER" />
+31-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:19:17-77
+31-->C:\Users\prasa\Downloads\Portfolio\android\app\src\main\AndroidManifest.xml:19:27-74
+32            </intent-filter>
+33        </activity>
+34    </application>
+35
+36</manifest>

@@ -1,0 +1,2 @@
+com.prasanthmpp2.portfolio:style/AppTheme = 0x7f020000
+com.prasanthmpp2.portfolio:drawable/ic_launcher = 0x7f010000
