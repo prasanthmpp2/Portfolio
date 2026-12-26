@@ -469,6 +469,11 @@
         const pageUrl = document.querySelector('meta[property="og:url"]')?.content || window.location.href;
         shareButton.addEventListener('click', async () => {
             try {
+                if (window.AndroidPortfolioBridge?.sharePortfolio) {
+                    window.AndroidPortfolioBridge.sharePortfolio(pageUrl);
+                    status.textContent = 'Android sharing options opened.';
+                    return;
+                }
                 if (navigator.share) {
                     await navigator.share({ title: document.title, text: 'Prasanth M P — developer portfolio', url: pageUrl });
                     status.textContent = 'Portfolio shared.';
@@ -499,6 +504,30 @@
             installButton.hidden = true;
             status.textContent = 'Portfolio app installed.';
         });
+
+        const androidBridge = window.AndroidPortfolioBridge;
+        if (androidBridge) {
+            document.querySelectorAll('a[download]').forEach((link) => {
+                link.addEventListener('click', (event) => {
+                    const url = new URL(link.href, window.location.href);
+                    if (url.origin !== window.location.origin || !['/resume.pdf', '/prasanth-contact.vcf'].includes(url.pathname)) return;
+                    event.preventDefault();
+                    androidBridge.downloadPortfolioFile(url.href);
+                });
+            });
+
+            const resumePreview = document.querySelector('.resume-preview');
+            const resumeFrame = resumePreview?.querySelector('iframe');
+            if (resumePreview && resumeFrame && androidBridge.openResumePreview) {
+                resumeFrame.hidden = true;
+                const previewButton = document.createElement('button');
+                previewButton.type = 'button';
+                previewButton.className = 'btn btn-secondary';
+                previewButton.textContent = 'Open resume preview';
+                previewButton.addEventListener('click', () => androidBridge.openResumePreview(new URL(resumeFrame.src, window.location.href).href));
+                resumeFrame.insertAdjacentElement('afterend', previewButton);
+            }
+        }
     }
 
     function initCopyEmail() {

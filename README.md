@@ -54,6 +54,8 @@ The assistant is grounded in the public portfolio facts embedded in `api/assista
 
 The local profile photograph is optimized as JPEG, declared with its intrinsic dimensions to reduce layout shift, and loaded lazily. The service worker precaches the page shell and resume without downloading the large profile photo and 512-pixel icon as part of initial offline setup.
 
+The Android WebView shell bridges portfolio sharing to Android's share sheet, saves the resume and contact card through Android Downloads, and opens the resume in an installed PDF viewer. Its app version is incremented for this update so Android can identify the newer build.
+
 ### AI assistant troubleshooting
 
 The deployment build log does not contain Gemini request results. Open the Vercel deployment's **Functions** runtime log and search for `Portfolio assistant Live token request failed` after submitting an assistant question. The log records the HTTP status and provider status, never the API key or question.
